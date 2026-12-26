@@ -1,0 +1,9 @@
+{
+  "canvas": {"width": 512, "height": 512},
+  "renderGroups": [{"id": "render-back"}, {"id": "render-middle"}, {"id": "render-front"}],
+  "joints": [{"id": "character-root", "parent": null}, {"id": "trident-joint", "parent": "character-root"}],
+  "layers": {
+    "trident_front": {"asset": "trident_front.png", "parent": "trident-joint", "renderGroup": "render-front", "zIndex": 20, "width": 512, "height": 512, "originX": 180, "originY": 340, "visible": true},
+    "hand_front": {"asset": "hand_front.png", "parent": "trident-joint", "renderGroup": "render-front", "zIndex": 30, "width": 512, "height": 512, "originX": 180, "originY": 340, "visible": true, "available": false}
+  }
+}

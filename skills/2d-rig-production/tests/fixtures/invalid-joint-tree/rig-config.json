@@ -1,0 +1,6 @@
+{
+  "canvas": {"width": 512, "height": 512},
+  "renderGroups": [{"id": "render-back"}, {"id": "render-middle"}, {"id": "render-front"}],
+  "joints": [{"id": "a", "parent": "b"}, {"id": "b", "parent": "a"}],
+  "layers": {"body": {"asset": "body.png", "parent": "a", "renderGroup": "render-middle", "width": 512, "height": 512, "originX": 1, "originY": 1, "visible": true}}
+}

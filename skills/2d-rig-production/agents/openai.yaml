@@ -1,0 +1,4 @@
+interface:
+  display_name: "2D Rig Production"
+  short_description: "Audit layered PNGs and test a 2D rig in the browser"
+  default_prompt: "Use $2d-rig-production to audit the layers and joint tree in my rig project and list any blockers."
