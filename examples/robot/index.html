@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layered rig • Motion preview</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#08101b; color:#dcecff; font:15px/1.5 system-ui }
+  main { width:min(90vw,520px); display:grid; gap:16px }
+  header, footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  #rigStatus { color:#84e2d7; font:12px monospace; letter-spacing:.1em }
+  #character { position:relative; overflow:hidden; border-radius:18px; background:radial-gradient(ellipse at 50% 40%,#24425e,#102139) }
+  .group,.joint,.layer { position:absolute; inset:0; pointer-events:none }
+  img { width:100%; height:100%; display:block }
+  button { background:#a4ebdb; color:#0c2835; font:inherit; border:0; border-radius:8px; padding:8px 18px; cursor:pointer }
+</style>
+<main>
+  <header><strong>Motion preview</strong><span id="rigStatus">LOADING</span></header>
+  <div id="character"></div>
+  <footer><span id="actionStatus">Preparing layers</span>
+    <button id="play" disabled>Pause</button><button id="previewWeapon" hidden>Preview weapon</button></footer>
+</main>
+<script src="rig-config.local.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+async function config() {
+  if (location.protocol === 'file:') return window.__FILE_RIG_CONFIG__;
+  const response = await fetch('rig-config.json', {cache:'no-store'});
+  if (!response.ok) throw Error('Cannot load rig-config.json');
+  return response.json();
+}
+async function mount(rig) {
+  const {width, height} = rig.canvas;
+  const stage = byId('character');
+  stage.style.aspectRatio = width + '/' + height;
+  const groups = new Map();
+  for (const id of ['render-back','render-middle','render-front']) {
+    const node = document.createElement('div');
+    node.className = 'group';
+    stage.append(node);
+    groups.set(id, node);
+  }
+  const joints = new Map(rig.joints.map(j => [j.id, j]));
+  const parts = [], loads = [];
+  const pct = (n, dim) => (n || 0) * 100 / dim + '%';
+  function position(node, item) {
+    node.style.transformOrigin = pct(item.originX,width) + ' ' + pct(item.originY,height);
+    node.style.translate = pct(item.x,width) + ' ' + pct(item.y,height);
+  }
+  for (const [name, layer] of Object.entries(rig.layers)) {
+    if (layer.visible === false || layer.available === false || layer.legacyDisabled) continue;
+    let parent = groups.get(layer.renderGroup);
+    const chain = [];
+    for (let id = layer.parent; id != null; id = joints.get(id).parent) {
+      if (!joints.has(id) || chain.length >= joints.size) throw Error('Invalid joint chain');
+      chain.unshift(joints.get(id));
+    }
+    const slot = document.createElement('div');
+    slot.className = 'joint';
+    slot.style.zIndex = layer.zIndex || 0;
+    parent.append(slot);
+    parent = slot;
+    for (const joint of chain) {
+      const el = document.createElement('div');
+      el.className = 'joint';
+      position(el,joint);
+      el.dataset.joint = joint.id;
+      parent.append(el);
+      parent = el;
+    }
+    const part = document.createElement('div');
+    part.className = 'layer';
+    part.dataset.layer = name;
+    position(part,layer);
+    const img = new Image();
+    img.alt = name;
+    img.dataset.quality = rig.useHD ? 'hd' : 'sd';
+    img.src = (rig.useHD ? 'assets/character-hd/' : 'assets/character/') + encodeURIComponent(layer.asset);
+    part.append(img);
+    parent.append(part);
+    loads.push(img.decode());
+    parts.push(part);
+  }
+  await Promise.all(loads);
+  if (!parts.length) throw Error('No active layers');
+  const weapons = parts.filter(p => p.dataset.layer.startsWith('trident'));
+  let elapsed = 0, last = performance.now(), playing = true, action = -Infinity;
+  byId('rigStatus').textContent = 'RIG READY';
+  byId('actionStatus').textContent = 'Idle';
+  byId('play').disabled = false;
+  byId('play').onclick = () => {
+    playing = !playing;
+    byId('play').textContent = playing ? 'Pause' : 'Resume';
+    byId('actionStatus').textContent = playing ? 'Idle' : 'Paused';
+  };
+  byId('previewWeapon').hidden = !weapons.length;
+  byId('previewWeapon').onclick = () => { action = elapsed; };
+  function frame(now) {
+    if (playing) elapsed += Math.min(now-last, 80);
+    last = now;
+    const phase = elapsed * 2 * Math.PI / 3400;
+    const lift = (1 - Math.cos(phase)) * 0.55;
+    const swing = Math.sin(Math.PI * Math.min(1, (elapsed-action)/1100)) ** 2;
+    for (const part of parts) {
+      const head = part.dataset.layer === 'head';
+      const turn = head ? Math.sin(phase) * 1.4 : weapons.includes(part) ? 4 * swing : 0;
+      part.style.transform = 'translateY(' + (-lift) + '%) rotate(' + turn + 'deg)';
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+config().then(mount).catch(err => {
+  byId('rigStatus').textContent = 'RIG CONFIG ERROR';
+  console.error(err);
+});
+</script>
+</html>

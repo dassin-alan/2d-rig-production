@@ -1,5 +1,11 @@
 # 2D Rig Production
 
+[Eight layers can still draw in the wrong order](docs/engineering.md) · [CI](https://github.com/dassin-alan/2d-rig-production/actions/workflows/ci.yml)
+
+[Download the repository ZIP](https://github.com/dassin-alan/2d-rig-production/archive/refs/heads/main.zip), extract it and open [examples/robot/index.html](examples/robot/index.html). The robot runs from disk with its bundled layers.
+
+![Three-layer robot running in Chromium](docs/robot.png)
+
 Audit a layered PNG rig, preserve logical coordinates during upscaling, and verify a portable HTML player. The [agent skill](skills/2d-rig-production/SKILL.md) also works as a standalone Python toolkit. No character art, model weights or external runtime scripts are bundled.
 
 **中文** · 逐层检查 PNG 透明度、关节树和遮挡顺序。用原创几何机器人试跑，在浏览器中检查暂停、恢复和本地文件回退。工具输出的截图仍需人工判断穿帮和接缝。

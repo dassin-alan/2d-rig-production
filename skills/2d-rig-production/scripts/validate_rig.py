@@ -1,16 +1,22 @@
 """Validate a hierarchical 2D rig and classify its occlusion state."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
 from common import Result, active_layers, load_config
 
 
-FINAL_PARTS = {
-    "trident_back", "trident_front", "hand_front",
-    "cloth_back_left", "cloth_back_right",
-    "cloth_front_left", "cloth_front_center", "cloth_front_right",
+FINAL_GROUPS = {
+    "trident_back": "render-back",
+    "cloth_back_left": "render-back",
+    "cloth_back_right": "render-back",
+    "trident_front": "render-front",
+    "hand_front": "render-front",
+    "cloth_front_left": "render-front",
+    "cloth_front_center": "render-front",
+    "cloth_front_right": "render-front",
 }
 VALID_GROUPS = {"render-back", "render-middle", "render-front"}
 
@@ -50,12 +56,14 @@ def _occlusion_state(config: dict[str, Any], result: Result) -> str:
     weapon_present = any(name.startswith("trident") or name == "trident" for name in config.get("layers", {}))
     if not weapon_present:
         return "NOT_APPLICABLE"
-    final_ready = FINAL_PARTS.issubset(active)
+    final_ready = FINAL_GROUPS.keys() <= active.keys()
     front_weapon = active.get("trident_front")
     if final_ready:
-        if front_weapon and front_weapon.get("renderGroup") != "render-front":
-            result.add("FINAL_WEAPON_FRONT_GROUP_INVALID", "error", "Final trident_front must use render-front.")
-        return "FINAL_OCCLUSION"
+        for name, group in FINAL_GROUPS.items():
+            if active[name].get("renderGroup") != group:
+                code = "FINAL_WEAPON_FRONT_GROUP_INVALID" if name == "trident_front" else "FINAL_LAYER_GROUP_INVALID"
+                result.add(code, "error", f"Final {name} must use {group}.", name)
+        return "FINAL_OCCLUSION" if result.ok else "INVALID_OCCLUSION"
     if front_weapon and front_weapon.get("renderGroup") == "render-front":
         result.add("UNSAFE_WEAPON_FOREGROUND", "error", "trident_front cannot enter render-front before hand_front and cloth foreground layers exist.")
     elif front_weapon and front_weapon.get("renderGroup") == "render-middle":
@@ -68,8 +76,8 @@ def _occlusion_state(config: dict[str, Any], result: Result) -> str:
 def validate_config(config: dict[str, Any]) -> Result:
     result = Result()
     canvas = config.get("canvas", {})
-    if not isinstance(canvas.get("width"), int) or not isinstance(canvas.get("height"), int):
-        result.add("CANVAS_INVALID", "error", "canvas.width and canvas.height must be integer logical coordinates.")
+    if not all(type(canvas.get(key)) is int and canvas[key] > 0 for key in ("width", "height")):
+        result.add("CANVAS_INVALID", "error", "canvas.width and canvas.height must be positive integer dimensions.")
     groups = {group.get("id") for group in config.get("renderGroups", []) if isinstance(group, dict)}
     if not VALID_GROUPS.issubset(groups):
         result.add("RENDER_GROUPS_INVALID", "error", "render-back, render-middle, and render-front are required.")
@@ -89,8 +97,12 @@ def validate_config(config: dict[str, Any]) -> Result:
         if not layer.get("asset"):
             result.add("LAYER_ASSET_MISSING", "error", f"Layer {name} has no asset filename.", name)
         for key in ("originX", "originY", "width", "height"):
-            if not isinstance(layer.get(key), (int, float)) or layer.get(key) < 0:
-                result.add("LAYER_COORDINATE_INVALID", "error", f"Layer {name}.{key} must be a non-negative number.", name)
+            value = layer.get(key)
+            numeric = type(value) is int or (type(value) is float and math.isfinite(value))
+            size = key in ("width", "height")
+            if not numeric or (value <= 0 if size else value < 0):
+                bound = "positive" if size else "non-negative"
+                result.add("LAYER_COORDINATE_INVALID", "error", f"Layer {name}.{key} must be finite and {bound}.", name)
     if not active_layers(config):
         result.add("NO_ACTIVE_LAYER", "error", "At least one layer must be visible and available.")
     result.details["occlusionMode"] = _occlusion_state(config, result)

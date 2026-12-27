@@ -1,0 +1,76 @@
+{
+  "canvas": {
+    "width": 512,
+    "height": 512
+  },
+  "renderGroups": [
+    {
+      "id": "render-back"
+    },
+    {
+      "id": "render-middle"
+    },
+    {
+      "id": "render-front"
+    }
+  ],
+  "joints": [
+    {
+      "id": "root",
+      "parent": null,
+      "x": 0,
+      "y": 0,
+      "originX": 256,
+      "originY": 410
+    },
+    {
+      "id": "neck",
+      "parent": "root",
+      "x": 0,
+      "y": 0,
+      "originX": 256,
+      "originY": 259
+    }
+  ],
+  "layers": {
+    "arms": {
+      "asset": "arms.png",
+      "parent": "root",
+      "renderGroup": "render-back",
+      "width": 512,
+      "height": 512,
+      "visible": true,
+      "zIndex": 0,
+      "x": 0,
+      "y": 0,
+      "originX": 256,
+      "originY": 410
+    },
+    "body": {
+      "asset": "body.png",
+      "parent": "root",
+      "renderGroup": "render-middle",
+      "width": 512,
+      "height": 512,
+      "visible": true,
+      "zIndex": 1,
+      "x": 0,
+      "y": 0,
+      "originX": 256,
+      "originY": 410
+    },
+    "head": {
+      "asset": "head.png",
+      "parent": "neck",
+      "renderGroup": "render-front",
+      "width": 512,
+      "height": 512,
+      "visible": true,
+      "zIndex": 2,
+      "x": 0,
+      "y": 0,
+      "originX": 256,
+      "originY": 259
+    }
+  }
+}
