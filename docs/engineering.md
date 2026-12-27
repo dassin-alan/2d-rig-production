@@ -18,6 +18,8 @@ $env:PLAYWRIGHT_NODE_PATH = (Resolve-Path checks/browser/node_modules).Path
 python skills/2d-rig-production/scripts/run_pipeline.py verify --project examples/robot --strict
 ~~~
 
+The generated JavaScript uses LF line endings on every platform. The embedded configuration keeps its original bytes, including CRLF when present.
+
 The browser run checks HTTP and file playback, natural image dimensions and pause/resume. The full occlusion case is a separate synthetic configuration test. It moves one layer at a time to the wrong group and checks all eight failures. Human visual review is still needed for overlapping artwork. This example uses no upscaler.
 
 [Render groups](../skills/2d-rig-production/references/render-groups.md) · [Validation cases](../skills/2d-rig-production/tests/test_validate_rig.py)

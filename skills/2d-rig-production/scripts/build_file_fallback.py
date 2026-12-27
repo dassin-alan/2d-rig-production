@@ -16,6 +16,7 @@ def build_file_fallback(config_path: Path, output_path: Path) -> None:
         "  )\n"
         ");\n",
         encoding="utf-8",
+        newline="\n",
     )
 
 
