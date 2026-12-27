@@ -24,6 +24,17 @@ class FileFallbackTests(unittest.TestCase):
             token = re.search(r"atob\('([^']+)'\)", output.read_text(encoding="utf-8")).group(1)
             self.assertEqual(json.loads(base64.b64decode(token)), payload)
 
+    def test_wrapper_is_lf_even_when_json_uses_crlf(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp) / "rig-config.json"
+            output = Path(temp) / "rig-config.local.js"
+            config.write_bytes(b'{\r\n  "layers": {}\r\n}\r\n')
+            build_file_fallback(config, output)
+            raw = output.read_bytes()
+            self.assertNotIn(b"\r", raw)
+            token = re.search(rb"atob\('([^']+)'\)", raw).group(1)
+            self.assertEqual(base64.b64decode(token), config.read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()
