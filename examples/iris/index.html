@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iris · Motion notebook</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f1e7;color:#172f38;margin:auto;max-width:960px;padding:clamp(16px,5vw,48px);font:16px/1.5 system-ui}
+h1{font:600 clamp(2rem,6vw,3.8rem)/1.1 Georgia;margin:.25em 0 .55em}small{letter-spacing:.18em;font-weight:700;color:#306253}
+nav,footer,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{border:1px solid #99aaa2;color:inherit;background:none;border-radius:20px;padding:8px 14px;font:inherit;cursor:pointer}
+button[aria-pressed=true],#play{background:#143e40;color:white}
+canvas{display:block;width:100%;background:#dce9db;border-radius:18px;margin:18px 0}
+input[type=range]{flex:1;min-width:100px}input{accent-color:#257161}
+footer{margin-top:20px;justify-content:space-between;font:14px/1.8 monospace;border-top:1px solid #aabcb3;padding:14px 0}
+</style>
+<small>MOTION NOTEBOOK &nbsp; / &nbsp; 01</small><h1>Iris, the night courier</h1>
+<nav aria-label="Clip"></nav>
+<canvas width="1280" height="800" aria-label="Animated courier carrying a lantern. Knee measurements follow the timeline."></canvas>
+<section><button id="play">Pause</button><input aria-label="Clip position" id="seek" type="range" max="1000" value="0">
+<label><input type="checkbox" id="bones"> Joint overlay</label><button id="save">Export pose</button></section>
+<footer><span id="angle"></span><span id="slip"></span><span id="contact"></span></footer>
+<script src="rig.js"></script><script src="draw.js"></script></html>

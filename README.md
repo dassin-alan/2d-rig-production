@@ -1,5 +1,9 @@
 # 2D Rig Production
 
+**[Iris, the night courier](examples/iris/index.html)** runs from disk. Choose one of eight clips, scrub a pose, show the joints or export the current frame as PNG. A two-link solver clamps each elbow and knee to 8–148 degrees and reconstructs the endpoint with forward kinematics. The overlay reports knee flexion, planted-foot drift between successive samples and vertical contact error in stage pixels. The walk advances one stride before resetting. The turn swaps foreground limbs in a stylized front view.
+
+Run `node --test examples/iris/rig.test.cjs` for 241 samples per action plus an unreachable target. This checks segment lengths, flexion, reach and foot contact. It does not assess drawing quality or certify video export.
+
 [Eight layers can still draw in the wrong order](docs/engineering.md) · [CI](https://github.com/dassin-alan/2d-rig-production/actions/workflows/ci.yml)
 
 [Download the repository ZIP](https://github.com/dassin-alan/2d-rig-production/archive/refs/heads/main.zip), extract it and open [examples/robot/index.html](examples/robot/index.html). The robot runs from disk with its bundled layers.
